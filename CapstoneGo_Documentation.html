@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #1E293B; padding: 48px; line-height: 1.6; }
+  h1.title { font-size: 36px; color: #4F46E5; text-align: center; margin-bottom: 6px; }
+  h2.subtitle { font-size: 18px; color: #64748B; text-align: center; font-weight: normal; margin-bottom: 48px; }
+  h2 { font-size: 18px; color: #4F46E5; margin: 32px 0 10px; border-bottom: 2px solid #EEF2FF; padding-bottom: 6px; }
+  h3 { font-size: 14px; color: #1E293B; margin: 18px 0 8px; }
+  p { margin-bottom: 10px; }
+  ul { margin: 6px 0 12px 20px; }
+  li { margin-bottom: 5px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; }
+  th { background: #EEF2FF; color: #4F46E5; padding: 9px 12px; text-align: left; font-size: 12px; border: 1px solid #C7D2FE; }
+  td { padding: 8px 12px; border: 1px solid #E2E8F0; font-size: 12px; vertical-align: top; }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  .qa-q { font-weight: bold; color: #4F46E5; margin: 16px 0 4px; }
+  .qa-a { margin-bottom: 12px; padding-left: 12px; border-left: 3px solid #C7D2FE; }
+  .step { padding: 4px 0; }
+  code { font-family: 'Courier New'; background: #F1F5F9; padding: 2px 6px; border-radius: 4px; font-size: 11px; }
+  .footer { text-align: center; color: #94A3B8; font-size: 11px; margin-top: 48px; padding-top: 16px; border-top: 1px solid #E2E8F0; }
+  .tag { display: inline-block; background: #EEF2FF; color: #4F46E5; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-right: 4px; }
+  strong { color: #1E293B; }
+</style>
+</head>
+<body>
+
+<h1 class="title">CapstoneGo</h1>
+<h2 class="subtitle">Project Documentation</h2>
+
+<h2>1. What is CapstoneGo?</h2>
+<p><strong>CapstoneGo</strong> is a mobile application designed to help students and panel members manage capstone research projects more efficiently. It provides a digital workspace where students can track chapter progress, manage tasks, and receive feedback — while panel members conduct and score defense sessions.</p>
+<p><strong>Problem it solves:</strong> Capstone project management is often done manually through paper checklists, group chats, and spreadsheets. CapstoneGo centralizes everything in one mobile app — tracking, feedback, defense scoring, and communication between students and panels.</p>
+
+<h2>2. Tech Stack</h2>
+<table>
+  <tr><th>Technology</th><th>Purpose</th></tr>
+  <tr><td><strong>React Native (v0.81.5)</strong></td><td>Cross-platform mobile framework (Android &amp; iOS)</td></tr>
+  <tr><td><strong>Expo SDK 54</strong></td><td>Development platform, build tools, and native APIs</td></tr>
+  <tr><td><strong>Firebase Authentication</strong></td><td>User login, registration, password reset</td></tr>
+  <tr><td><strong>Firebase Firestore</strong></td><td>Real-time cloud database</td></tr>
+  <tr><td><strong>Firebase Storage</strong></td><td>File/image storage</td></tr>
+  <tr><td><strong>React Navigation</strong></td><td>Screen navigation (Stack + Bottom Tabs)</td></tr>
+  <tr><td><strong>expo-notifications</strong></td><td>Push and scheduled deadline notifications</td></tr>
+  <tr><td><strong>expo-print + expo-sharing</strong></td><td>PDF generation and sharing</td></tr>
+  <tr><td><strong>react-native-gifted-charts</strong></td><td>Bar chart for score comparison in results</td></tr>
+  <tr><td><strong>EAS Build</strong></td><td>Cloud build service to generate APK for Android</td></tr>
+</table>
+
+<h2>3. User Roles</h2>
+<p>The app has <strong>two types of users</strong>, selected during registration:</p>
+
+<h3>Student</h3>
+<ul>
+  <li>Creates and manages capstone projects</li>
+  <li>Tracks chapter progress: Not Started → In Progress → For Review → Done</li>
+  <li>Adds sub-tasks inside each chapter (check/uncheck)</li>
+  <li>Sets deadlines per chapter — gets notified 1 day before</li>
+  <li>Invites group members via email</li>
+  <li>Views adviser feedback and panel revision notes</li>
+  <li>Tracks revision status per chapter: Revisions Pending → In Progress → Approved</li>
+</ul>
+
+<h3>Panel Member (Judge / Adviser)</h3>
+<ul>
+  <li>Creates defense sessions with custom scoring criteria</li>
+  <li>Times each presenter with a countdown timer (with alarm)</li>
+  <li>Scores presenters per criterion using +/− controls</li>
+  <li>Adds notes per criterion and general judge notes</li>
+  <li>Sets verdict per group: <span class="tag">Passed</span> <span class="tag">Passed with Revisions</span> <span class="tag">Failed</span></li>
+  <li>Sends revision notes directly to the student's project in real-time</li>
+  <li>Exports PDF: full scorecard or revision-only report</li>
+  <li>Views past and upcoming defense sessions on the dashboard</li>
+</ul>
+
+<h2>4. Firebase Database Structure</h2>
+<table>
+  <tr><th>Collection</th><th>Key Fields</th></tr>
+  <tr><td><code>users/{uid}</code></td><td>name, email, role ('student' | 'panel'), createdAt</td></tr>
+  <tr><td><code>projects/{projectId}</code></td><td>title, groupName, adviserName, ownerId, members[ ], chapters[ ], feedbackLog[ ], createdAt</td></tr>
+  <tr><td><code>chapters[ ]</code> (inside project)</td><td>name, status, deadline, revisionStatus, tasks[ {name, done} ]</td></tr>
+  <tr><td><code>feedbackLog[ ]</code> (inside project)</td><td>text, chapter, date, type, panelSession, verdict</td></tr>
+  <tr><td><code>defenseSessions/{sessionId}</code></td><td>title, timeLimit, scheduledDate, createdBy, criteria[ ], presenters[ ]</td></tr>
+  <tr><td><code>presenters[ ]</code> (inside session)</td><td>name, groupName, verdict, criterionNotes{ }, scores[ {criterion, maxScore, score} ]</td></tr>
+</table>
+
+<h2>5. Key Features Explained</h2>
+
+<h3>Authentication Flow</h3>
+<p>Firebase Authentication handles login/register/logout. On login, the app fetches the user's Firestore document to get their <code>role</code>. If <code>role === 'panel'</code> → Panel interface loads. If <code>role === 'student'</code> → Student interface loads. This logic is in <code>AppNavigator.js</code> using React Context.</p>
+
+<h3>Real-Time Data</h3>
+<p>All screens use Firestore's <code>onSnapshot()</code> listener. Data updates <strong>instantly without refreshing</strong> — if a panelist posts a revision, the student sees it immediately on their device.</p>
+
+<h3>Deadline Notifications</h3>
+<p>Students set deadlines per chapter (format: YYYY-MM-DD). The app schedules a local notification at <strong>9:00 AM, 1 day before</strong> the deadline using <code>expo-notifications</code> with <code>SchedulableTriggerInputTypes.DATE</code>. No server required — runs on device.</p>
+
+<h3>Defense Session Flow</h3>
+<div class="step">1. Panel creates a session — sets title, time limit, criteria, and presenters</div>
+<div class="step">2. Session starts → countdown timer runs per presenter</div>
+<div class="step">3. Panel scores each criterion using +/− buttons (capped at max score)</div>
+<div class="step">4. Panel adds notes per criterion (tap the chat bubble icon to expand)</div>
+<div class="step">5. Marks presenter complete → automatically moves to next presenter</div>
+<div class="step">6. After all presenters → Views Results screen with score chart</div>
+<div class="step">7. Sets verdict per group: Passed / Passed with Revisions / Failed</div>
+<div class="step">8. Sends revision notes directly to the student's project in Firestore</div>
+<div class="step">9. Exports PDF: full scorecard or revision-only report</div>
+
+<h2>6. Navigation Structure</h2>
+<table>
+  <tr><th>User Type</th><th>Screens Available</th></tr>
+  <tr><td>Not Logged In</td><td>Login, Register, Forgot Password</td></tr>
+  <tr><td>Student</td><td>Projects Dashboard, New Project, Project Detail, Tasks, Checklist, Profile</td></tr>
+  <tr><td>Panel</td><td>Sessions Dashboard, New Session, Defense Session, Session Results, Quick Timer, Profile</td></tr>
+</table>
+
+<h2>7. How Panel Revisions Reach Students</h2>
+<div class="step">1. After a defense session, the panelist clicks <strong>"Send Revision Notes to Project"</strong></div>
+<div class="step">2. The app queries Firestore for a project whose <code>title</code> matches the presenter's project title</div>
+<div class="step">3. If found, the revision note is appended to the project's <code>feedbackLog</code> with <code>type: 'panel_revision'</code></div>
+<div class="step">4. The student opens their project → Feedback tab → sees it with a purple <strong>"Panel Review"</strong> badge and verdict color</div>
+<div class="step">5. The student updates the revision status on each chapter as they complete revisions</div>
+
+<h2>8. Possible Teacher Questions &amp; Answers</h2>
+
+<p class="qa-q">Q: Why React Native and not a web app?</p>
+<p class="qa-a">Capstone management is done on-the-go — students and panelists need access during defense events. A mobile app is more accessible, and React Native lets us build for both Android and iOS from one codebase without writing two separate apps.</p>
+
+<p class="qa-q">Q: How is data secured?</p>
+<p class="qa-a">Firebase Authentication ensures only logged-in users access the app. Projects are linked to <code>ownerId</code> so only the owner and invited members see them. Panel session data is linked to the panelist's UID (<code>createdBy</code>).</p>
+
+<p class="qa-q">Q: What happens if there's no internet?</p>
+<p class="qa-a">Firebase Firestore has offline persistence by default — it caches recently viewed data locally and syncs changes once the connection is restored. The app shows the last loaded data while offline.</p>
+
+<p class="qa-q">Q: How does the scoring system work?</p>
+<p class="qa-a">Panelists define custom criteria (e.g., Methodology – 20pts, Delivery – 20pts) when creating a session. During defense, they use +/− buttons to score each criterion. The total is calculated in real-time, displayed on screen, and saved to Firestore automatically.</p>
+
+<p class="qa-q">Q: What is EAS Build?</p>
+<p class="qa-a">EAS (Expo Application Services) is Expo's cloud build service. Instead of needing Android Studio and complex local setup, EAS compiles the app in the cloud and provides a downloadable APK link. This made it easy to test on real Android devices.</p>
+
+<p class="qa-q">Q: How do notifications work?</p>
+<p class="qa-a">When a student sets a chapter deadline, the app uses <code>expo-notifications</code> to schedule a local notification at 9:00 AM the day before. No server is needed — the notification runs entirely on the device.</p>
+
+<p class="qa-q">Q: Can multiple students share one project?</p>
+<p class="qa-a">Yes. The project owner invites members by entering their email address. The app searches Firestore for a registered user with that email and adds them to the project's <code>members</code> array. All members can view and update the project.</p>
+
+<p class="qa-q">Q: What design pattern did you use?</p>
+<p class="qa-a">The app follows a <strong>Context + Component</strong> pattern. <code>AuthContext</code> manages user session globally. <code>ThemeContext</code> manages light/dark mode globally. Each screen is a functional React component using hooks (<code>useState</code>, <code>useEffect</code>). Data is fetched via Firestore real-time listeners (<code>onSnapshot</code>).</p>
+
+<h2>9. Tools &amp; Services Used</h2>
+<table>
+  <tr><th>Tool</th><th>Purpose</th></tr>
+  <tr><td><strong>Visual Studio Code</strong></td><td>Code editor</td></tr>
+  <tr><td><strong>GitHub</strong></td><td>Version control and source code hosting</td></tr>
+  <tr><td><strong>Firebase Console</strong></td><td>Database management and user monitoring</td></tr>
+  <tr><td><strong>Expo Go</strong></td><td>Quick testing during development on device</td></tr>
+  <tr><td><strong>EAS Build</strong></td><td>Building APK for real Android device testing</td></tr>
+  <tr><td><strong>expo-doctor</strong></td><td>Checking for missing dependencies and config issues</td></tr>
+</table>
+
+<h2>10. GitHub Repository</h2>
+<p><strong>https://github.com/peduhanjohnaldrech-beep/capstoneGo</strong></p>
+
+<div class="footer">CapstoneGo — Capstone Project Management Mobile Application</div>
+
+</body>
+</html>
